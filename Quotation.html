@@ -753,9 +753,9 @@ table.pt{border-collapse:separate!important;border-spacing:0}
       <div class="pghead"><div><h1>Quote Editor</h1><p id="qHeadSub" hidden></p></div>
         <div class="acts">
           <button class="btn icon38" id="btnTpl" title="Apply template"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
-                    <button class="btn icon38" id="btnSave" title="Save quote (S)"><svg class="i" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3"/></svg></button>
+                    <button class="btn icon38" id="btnSave" title="Save quote (Shift+S)"><svg class="i" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3"/></svg></button>
           <button class="btn out icon38" id="btnNew" title="New blank quote"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-          <div class="menu"><button class="btn pri" id="btnExport" title="Export (E)"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Export<svg class="i" viewBox="0 0 24 24" style="width:14px"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="menu"><button class="btn pri" id="btnExport" title="Export (Shift+E)"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Export<svg class="i" viewBox="0 0 24 24" style="width:14px"><path d="m6 9 6 6 6-6"/></svg></button>
             <div class="dd" id="ddExport" style="min-width:150px"><button data-x="pdf"><b>PDF</b></button><button data-x="png"><b>PNG</b></button><button data-x="jpg"><b>JPG</b></button></div></div>
         </div>
       </div>
@@ -1048,7 +1048,7 @@ class Grid{
     this.tb.innerHTML=rows.map((row,r)=>`<tr data-r="${r}"><td class="rh" ${canDrag?'title="Drag to reorder"':''}><span class="rhw"><span class="rn">${r+1}</span></span></td>${cols.map((c,ci)=>{const v=c.html?c.html(row,r):esc(c.get?c.get(row):row[c.key]).replace(/\n/g,'<br>');const empty=v===''||v==null;
       return `<td data-c="${ci}" class="${c.align||''} ${c.type==='ro'?'ro':''} ${c.pick?'pk':''} ${c.wrap?'wrap':''} ${c.bold?'b':''} ${c.cls||''} ${empty&&c.ph?'ph':''}"><span class="cv">${empty&&c.ph?esc(c.ph):v}</span></td>`}).join('')}</tr>`).join('')
       +(this.o.footIcon?'':this.o.footer?`<tr class="gfoot"><td class="rh"></td><td colspan="${cols.length}">${this.o.footer}</td></tr>`:'');
-    if(this.o.footIcon){const lt=[...this.tb.querySelectorAll('tr[data-r]')].pop();const rh=lt?lt.querySelector('td.rh'):null;if(rh)rh.insertAdjacentHTML('beforeend','<button class="addside" title="Add row (N)">+</button>')}
+    if(this.o.footIcon){const lt=[...this.tb.querySelectorAll('tr[data-r]')].pop();const rh=lt?lt.querySelector('td.rh'):null;if(rh)rh.insertAdjacentHTML('beforeend','<button class="addside" title="Add row (Shift+N)">+</button>')}
     this.clamp();this.paint();this.o.onRender&&this.o.onRender()}
   clamp(){const n=this.rows().length,m=this.cols.length;[this.a,this.f].forEach(p=>{p.r=Math.max(0,Math.min(n-1,p.r));p.c=Math.max(0,Math.min(m-1,p.c))})}
   cell(r,c){return this.tb.querySelector(`tr[data-r="${r}"] td[data-c="${c}"]`)}
@@ -1572,11 +1572,11 @@ function modal(html){closePop();$('#modal').className='modal';$('#modal').innerH
 function closeModal(){$('#ov').classList.remove('on');$('#modal').innerHTML='';if(modalResolve){const r=modalResolve;modalResolve=null;r(null)}}
 $('#ov').addEventListener('mousedown',e=>{if(e.target.id==='ov')closeModal()});
 $('#ov').addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeModal()});
-document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;const k=e.key.toLowerCase();if(!['n','s','e'].includes(k))return;
+document.addEventListener('keydown',e=>{if(!e.shiftKey||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;const k=({KeyN:'n',KeyS:'s',KeyE:'e'})[e.code];if(!k)return;
   if(POP||$('#ov').classList.contains('on'))return;const t=e.target;if(t.closest&&t.closest('input,textarea,select,[contenteditable="true"]'))return;
   if(CUR==='library'&&k==='n'){e.preventDefault();e.stopPropagation();setTimeout(addServiceModal,30);return}
   if(CUR!=='quote')return;
-  if(qGrid.editing)return;if(qGrid.wrap.contains(t)){const col=qGrid.cols[qGrid.f.c];if(col&&!col.pick&&col.key!=='cost')return}
+  if(qGrid.editing)return;
   e.preventDefault();e.stopPropagation();
   if(k==='n'){const g=qGrid,it=S.quote.items;g.snapshot();it.push(blankRow());g.a=g.f={r:it.length-1,c:0};g.o.changed(true);setTimeout(()=>{g.focus();g.scrollTo&&g.scrollTo(it.length-1,0)},20)}if(k==='s')saveQuote();if(k==='e')openPreview('pdf')},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(POP){closePop();refocusGrid()}else if($('#ov').classList.contains('on'))closeModal()}});
